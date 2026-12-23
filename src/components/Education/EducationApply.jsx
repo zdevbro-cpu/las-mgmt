@@ -46,11 +46,8 @@ export default function EducationApply() {
   };
 
   const fetchManagers = async () => {
-    const { data } = await supabase
-      .from('users')
-      .select('id, name, branch, user_type')
-      .in('user_type', ['점장', '지점관리자', '시스템관리자', '점주'])
-      .order('branch');
+    // users 테이블 직접 조회 대신 DB 함수(list_staff_public)로 조회 (유형 필터·지점순 정렬은 함수에서 처리)
+    const { data } = await supabase.rpc('list_staff_public');
     
     if (data) setManagers(data);
   };

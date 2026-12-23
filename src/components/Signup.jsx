@@ -93,19 +93,9 @@ export default function Signup({ onNavigate }) {
 
     try {
       // 1. 추천인 코드 생성
-      const { data: existingCodes } = await supabase
-        .from('users')
-        .select('referral_code')
-        .not('referral_code', 'is', null)
-        .order('referral_code', { ascending: false })
-
-      let newCode = 'LAS001'
-      if (existingCodes && existingCodes.length > 0) {
-        const lastCode = existingCodes[0].referral_code
-        const numericPart = parseInt(lastCode.replace('LAS', ''))
-        const nextNumber = numericPart + 1
-        newCode = `LAS${String(nextNumber).padStart(3, '0')}`
-      }
+      // users 테이블 직접 조회 대신 DB 함수(next_referral_code)로 다음 코드 생성 (기존 계산 방식과 동일)
+      const { data: nextCode } = await supabase.rpc('next_referral_code')
+      const newCode = nextCode || 'LAS001'
 
       // 2. Supabase Auth 회원가입 (v1 정식 방식: object-based)
       const { user: authUser, error: authError } = await supabase.auth.signUp(

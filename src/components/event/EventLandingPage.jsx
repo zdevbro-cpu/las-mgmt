@@ -279,11 +279,10 @@ export default function EventLandingPage() {
     }
 
     try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('id, name, branch, referral_code')
-        .eq('referral_code', code.trim().toUpperCase())
-        .maybeSingle()
+      // users 테이블 직접 조회 대신 DB 함수(lookup_referrer)로 필요한 정보만 조회
+      const { data: rows, error } = await supabase
+        .rpc('lookup_referrer', { p_code: code.trim().toUpperCase() })
+      const data = rows && rows.length > 0 ? rows[0] : null
 
       if (error) {
         console.error('추천인 코드 확인 오류:', error)
@@ -312,14 +311,10 @@ export default function EventLandingPage() {
     try {
       const phoneOnly = formData.phone.replace(/[^\d]/g, '')
 
-      const { data: existingList } = await supabase
-        .from('event_participants')
-        .select('id')
-        .eq('phone', phoneOnly)
-        .order('created_at', { ascending: false })
-        .limit(1)
+      // 신청자 테이블 직접 조회 대신 DB 함수(participant_phone_exists)로 중복 여부만 확인
+      const { data: existing } = await supabase
+        .rpc('participant_phone_exists', { p_phone: phoneOnly })
 
-      const existing = existingList && existingList.length > 0 ? existingList[0] : null
       if (existing) {
         alert('이미 신청된 전화번호입니다. 기존 링크로 이용해주세요.')
         setLoading(false)

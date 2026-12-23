@@ -42,12 +42,11 @@ export default function MathLetterPublicViewer() {
       }
 
       // 신청자 정보 조회
-      const { data: participant, error: participantError } = await supabase
-        .from('event_participants')
-        .select('*')
-        .eq('subscriber_number', decoded.code)
-        .eq('is_active', true)
-        .single()
+      // 신청자 테이블 직접 조회 대신 DB 함수(get_participant_public)로 화면에 필요한 칸만 조회
+      const { data: participantRows, error: rpcError } = await supabase
+        .rpc('get_participant_public', { p_subscriber: String(decoded.code) })
+      const participant = participantRows && participantRows.length === 1 ? participantRows[0] : null
+      const participantError = rpcError || (participant ? null : { message: 'not found' })
 
       if (participantError) {
         console.error('신청자 조회 에러:', participantError)

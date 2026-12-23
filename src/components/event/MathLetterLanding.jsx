@@ -35,11 +35,10 @@ export default function MathLetterLanding() {
         }
 
         // DB에서 코드 존재 여부 확인
-        const { data, error } = await supabase
-          .from('users')
-          .select('id')
-          .eq('referral_code', refCode.trim().toUpperCase())
-          .maybeSingle()
+        // users 테이블 직접 조회 대신 DB 함수(lookup_referrer)로 확인
+        const { data: rows, error } = await supabase
+          .rpc('lookup_referrer', { p_code: refCode.trim().toUpperCase() })
+        const data = rows && rows.length > 0 ? rows[0] : null
 
         if (error || !data) {
           if (!isDevelopment) setAccessDenied(true)
