@@ -351,7 +351,7 @@ export default function EventLandingPage() {
 
       const { error: insertError } = await supabase
         .from('event_participants')
-        .insert([participantData])
+        .insert([participantData], { returning: 'minimal' })
 
       if (insertError) throw insertError
 
