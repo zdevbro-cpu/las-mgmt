@@ -24,17 +24,23 @@ export default function Login({ onNavigate, onLogin }) {
         const isTemporaryPassword = password === 'las0000' || password === '123456'
         
         if (isTemporaryPassword) {
-          // users 테이블에서 직접 비밀번호 확인 (중복 방지를 위해 리스트로 조회)
-          const { data: tempUsers, error: tempUserError } = await supabase
-            .from('users')
-            .select('*')
-            .eq('email', email)
-            .eq('password', password)
+          // 임시 비밀번호 확인은 DB 함수(is_temp_password)로 처리. 맞으면 로그인 대신 재설정 안내
+          const { data: isTemp, error: tempCheckError } = await supabase
+            .rpc('is_temp_password', { p_email: email, p_password: password })
 
-          if (!tempUserError && tempUsers && tempUsers.length > 0) {
-            // 중복이 있을 경우 가장 최근 데이터 사용
-            userData = tempUsers[0]
-            console.log('✅ 임시 비밀번호로 로그인 성공:', email)
+          if (!tempCheckError && isTemp === true) {
+            const wantsReset = window.confirm('임시 비밀번호입니다. 비밀번호를 재설정해야 사용할 수 있어요.\n\n' + email + ' 로 재설정 메일을 보낼까요?')
+            if (wantsReset) {
+              const { error: resetError } = await supabase.auth.api.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin + '/reset-password'
+              })
+              if (resetError) {
+                alert('재설정 메일 발송에 실패했습니다.\n\n오류: ' + resetError.message)
+              } else {
+                alert('재설정 메일을 보냈습니다. 메일의 링크에서 새 비밀번호를 정한 뒤 다시 로그인해 주세요.')
+              }
+            }
+            return
           } else {
             alert('이메일 또는 비밀번호가 올바르지 않습니다.\n\n오류: ' + authError.message)
             return
