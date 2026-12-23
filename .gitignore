@@ -35,3 +35,6 @@ dist-ssr
 
 # Temporary files
 /tmp/
+
+# Local working docs (not for git)
+/data/

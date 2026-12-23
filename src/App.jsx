@@ -5,6 +5,7 @@ import { canAccessManagement, canAccessEventDashboard, isOwner, LOGIN_MODES } fr
 import HeroPage from './components/HeroPage'
 import Login from './components/Login'
 import Signup from './components/Signup'
+import ResetPassword from './components/ResetPassword'
 import Dashboard from './components/Dashboard'
 import AdminDashboard from './components/AdminDashboard'
 import AdminUsers from './components/AdminUsers'
@@ -42,6 +43,11 @@ import EducationApproval from './components/Education/EducationApproval'
 import EducationAdminDashboard from './components/Education/EducationAdminDashboard'
 import AdminProductPrices from './components/AdminProductPrices'
 import SystemSalesDashboard from './components/SystemSalesDashboard'
+
+// 비밀번호 재설정 메일 링크는 사이트 첫 주소(/)로 들어오므로, 화면이 뜨기 전에 재설정 화면 주소로 바꿔 줌
+if (window.location.pathname === '/' && window.location.hash.includes('type=recovery')) {
+  window.history.replaceState(null, '', '/reset-password' + window.location.hash)
+}
 
 function AppContent() {
   const [user, setUser] = useState(null)
@@ -196,6 +202,7 @@ function AppContent() {
         <Route path="/" element={<HeroPage onNavigate={handleNavigate} onAutoLogin={handleAutoLogin} />} /> 
         <Route path="/login" element={<Login onNavigate={handleNavigate} onLogin={handleLogin} />} />
         <Route path="/signup" element={<Signup onNavigate={handleNavigate} />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         
         {/* 수학편지 공개 라우트 */}
         <Route path="/math-letter-list" element={<MathLetterPublicViewer />} />
