@@ -99,6 +99,25 @@ export default function Login({ onNavigate, onLogin }) {
     }
   }
 
+  // 비밀번호 찾기: 입력한 이메일로 재설정 메일 발송
+  const handleForgotPassword = async () => {
+    if (!email) {
+      alert('위 이메일 칸에 가입한 이메일을 먼저 입력해 주세요.')
+      return
+    }
+    if (!confirm(`${email} 로 비밀번호 재설정 메일을 보낼까요?`)) return
+
+    const { error } = await supabase.auth.api.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/reset-password'
+    })
+
+    if (error) {
+      alert('메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.\n\n오류: ' + error.message)
+      return
+    }
+    alert('비밀번호 재설정 메일을 보냈습니다.\n메일의 링크를 눌러 새 비밀번호를 정해 주세요.')
+  }
+
   return (
     <div className="min-h-screen flex items-start justify-center p-4 pt-4" style={{ backgroundColor: '#f5f5f5' }}>
       <div className="w-full max-w-md bg-white rounded-lg shadow-md p-8">
@@ -171,6 +190,18 @@ export default function Login({ onNavigate, onLogin }) {
             취소
           </button>
         </form>
+
+        {/* 비밀번호 찾기 */}
+        <div className="mt-3 text-center">
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            className="hover:underline"
+            style={{ color: '#666666', fontSize: '13px' }}
+          >
+            비밀번호를 잊으셨나요?
+          </button>
+        </div>
 
         <div className="mt-4 text-center">
           <p style={{ color: '#666666', fontSize: '13px' }}>
